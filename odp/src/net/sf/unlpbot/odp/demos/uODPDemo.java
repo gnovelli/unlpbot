@@ -7,7 +7,7 @@
  * Package name:
  *	net.sf.unlpbot.odp.demos
  * File name:
- *	uODPStructureDemo.java
+ *	uODPDemo.java
  * Created on:
  *	7-dic-2004
  * By:
@@ -77,6 +77,8 @@
 
 package net.sf.unlpbot.odp.demos;
 
+import net.sf.unlpbot.odp.*;
+
 /**
  * uNLPBot: Unintelligent Natural Language Processing chatter BOT<p>												
  * Copyright (C) 2004. All rights reserved.<p>
@@ -84,6 +86,10 @@ package net.sf.unlpbot.odp.demos;
  * Initial developer(s):	gni.<p>		
  * @author gni at users.sourceforge.net<p>
  */
-public class uODPStructureDemo {
+public class uODPDemo {
 
+	public static void main(String[] args) {
+		uODPDumpParser odpdp = new uODPDumpParser();
+		odpdp.parse();
+	}
 }

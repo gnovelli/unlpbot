@@ -101,5 +101,9 @@ public class uODPDumpParser {
 		this.sparser = new uODPStructureParser(this.structurePath());
 		this.cparser = new uODPContentParser(this.contentPath());
 	}
+	public void parse() {
+		this.sparser.parse();
+		this.cparser.parse();
+	}
 	
 }

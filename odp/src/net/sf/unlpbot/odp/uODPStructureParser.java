@@ -77,6 +77,8 @@
 
 package net.sf.unlpbot.odp;
 
+import java.io.*;
+
 /**
  * uNLPBot: Unintelligent Natural Language Processing chatter BOT<p>												
  * Copyright (C) 2004. All rights reserved.<p>
@@ -85,5 +87,22 @@ package net.sf.unlpbot.odp;
  * @author gni at users.sourceforge.net<p>
  */
 public class uODPStructureParser {
-	public uODPStructureParser(String path) {}
+	public String path=null;
+	public uODPStructureParser(String path) {
+		this.path = path;
+	}
+	public void parse() {
+	    try {
+	        BufferedReader in = new BufferedReader(new FileReader(this.path));
+	        String line;
+	        while ((line = in.readLine()) != null) {
+	            process(line);
+	        }
+	        in.close();
+	    } catch (IOException e) {
+	    }
+	}
+	public void process(String line) {
+		System.out.println(line);
+	}
 }

@@ -86,4 +86,5 @@ package net.sf.unlpbot.odp;
  */
 public class uODPContentParser {
 	public uODPContentParser(String path) {}
+	public void parse() {}
 }
