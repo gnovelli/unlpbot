@@ -3,7 +3,7 @@
 -- http://www.phpmyadmin.net
 -- 
 -- Host: localhost
--- Generato il: 07 Dic, 2004 at 06:38 PM
+-- Generato il: 07 Dic, 2004 at 07:29 PM
 -- Versione MySQL: 4.0.21
 -- Versione PHP: 5.0.2
 -- 
@@ -45,7 +45,7 @@ CREATE TABLE `odp_categories` (
   `lastUpdate` varchar(255) NOT NULL default '',
   `fatherid` int(11) NOT NULL default '0',
   `priority` int(11) NOT NULL default '0',
-  PRIMARY KEY  (`Topic`)
+  PRIMARY KEY  (`catid`)
 ) TYPE=MyISAM COMMENT='List of ODP categories';
 
 -- 
