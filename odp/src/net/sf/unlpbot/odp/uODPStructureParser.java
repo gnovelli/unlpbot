@@ -109,6 +109,7 @@ public class uODPStructureParser {
 
 	protected boolean processingAlias = false;
 	protected uODPAliasRow aliasRow = null;
+
 	public uODPStructureParser(String path) {
 		this.path = path;
 		
@@ -342,6 +343,43 @@ public class uODPStructureParser {
 			}
 		}
 	}
+	private void processAlias(String line) {
+		if (line.startsWith("  <d:Title>")) {
+			String Title=null;
+			String[] tokens = null;
+			tokens = line.split("  <d:Title>");
+			if (tokens.length==2) {
+				tokens = tokens[1].split("</d:Title>");
+				if (tokens.length==1) {
+					Title=tokens[0];
+					this.aliasRow.title = Title;
+				}
+			}
+		} else if (line.startsWith("</Alias>")) {
+			processingAlias=false;
+			this.aliasRow.store(con);
+		} 
+	}
+	public void processAliasStart(String line) {
+		String Alias=null;
+		String Target=null;
+		String[] tokens = null;
+		tokens = line.split("<Alias r:id=\"");
+		if (tokens.length==2) {
+			tokens = tokens[1].split(":");
+			if (tokens.length==2) {
+				Alias=tokens[0];
+				processingAlias=true;
+				this.aliasRow = new uODPAliasRow();
+				this.aliasRow.alias = Alias;
+				tokens = tokens[1].split("\">");
+				if (tokens.length==1) {
+					Target=tokens[0];
+					this.aliasRow.target = Target;
+				}
+			}
+		}
+	}
 	public void process(String line) {
 		if (!processingCategory) {
 			if (line.startsWith("<Topic r:id=\"")) {
@@ -349,6 +387,13 @@ public class uODPStructureParser {
 			}
 		} else if (processingCategory) {
 			this.processCategory(line);
+		}
+		if (!processingAlias) {
+			if (line.startsWith("<Alias r:id=\"")) {
+				this.processAliasStart(line);
+			}
+		} else if (processingAlias) {
+			this.processAlias(line);
 		}
 	}
 }
