@@ -95,9 +95,9 @@ public class uODPStructureParser {
     public Connection con;
 	
 	public String path=null;
-	protected boolean processCategory = false;
+	protected boolean processingCategory = false;
 	protected uODPCategoryRow categoryRow = null;
-	protected boolean processCategoryDescription = false;
+	protected boolean processingCategoryDescription = false;
 	protected String Description = null;
 	protected uODPCategoryRow fatherCategoryRow = null;
 	
@@ -106,17 +106,23 @@ public class uODPStructureParser {
 	protected uODPRelatedRow relatedRow = null;
 	protected uODPAltlangRow altlangRow = null;
 	protected uODPNewsGroupRow newsGroupRow = null;
+
+	protected boolean processingAlias = false;
+	protected uODPAliasRow aliasRow = null;
 	public uODPStructureParser(String path) {
 		this.path = path;
 		
-		this.processCategory = false;
+		this.processingCategory = false;
 		this.categoryRow = null;
-		this.processCategoryDescription = false;
+		this.processingCategoryDescription = false;
 		this.letterbarRow = new uODPLetterbarRow();
 		this.editorRow = new uODPEditorRow();
 		this.relatedRow = new uODPRelatedRow();
 		this.altlangRow = new uODPAltlangRow();
 		this.newsGroupRow = new uODPNewsGroupRow();
+		
+		this.processingAlias = false;
+		this.aliasRow = null;
 	}
 	public void connect() {
 	    try {
@@ -160,183 +166,189 @@ public class uODPStructureParser {
 			}
 		} catch (Exception e) {}
 	}
-
+    
+	private void processCategory(String line) {
+		if (line.startsWith("  <catid>")) {
+			int catid=0;
+			String[] tokens = null;
+			tokens = line.split("  <catid>");
+			if (tokens.length==2) {
+				tokens = tokens[1].split("</catid>");
+				if (tokens.length==1) {
+					catid=Integer.parseInt(tokens[0]);
+					this.categoryRow.catid = catid;
+					this.letterbarRow.catid = catid; 
+					this.editorRow.catid = catid; 
+					this.relatedRow.catid = catid; 
+					this.altlangRow.catid = catid; 
+					this.newsGroupRow.catid = catid; 
+				}
+			}
+		} else if (line.startsWith("  <d:Title>")) {
+			String Title=null;
+			String[] tokens = null;
+			tokens = line.split("  <d:Title>");
+			if (tokens.length==2) {
+				tokens = tokens[1].split("</d:Title>");
+				if (tokens.length==1) {
+					Title=tokens[0];
+					this.categoryRow.Title = Title;
+				}
+			}
+		} else if (line.startsWith("  <d:Description>")) {
+			String[] tokens = null;
+			tokens = line.split("  <d:Description>");
+			if (tokens.length==2) {
+				processingCategoryDescription=true;
+				this.Description=tokens[1];
+			}
+		} else if (line.startsWith("  <lastUpdate>")) {
+			String lastUpdate=null;
+			String[] tokens = null;
+			tokens = line.split("  <lastUpdate>");
+			if (tokens.length==2) {
+				tokens = tokens[1].split("</lastUpdate>");
+				if (tokens.length==1) {
+					lastUpdate=tokens[0];
+					this.categoryRow.lastUpdate = lastUpdate;
+				}
+			}
+		} else if (line.startsWith("  <aolsearch>")) {
+			String aolsearch=null;
+			String[] tokens = null;
+			tokens = line.split("  <aolsearch>");
+			if (tokens.length==2) {
+				tokens = tokens[1].split("</aolsearch>");
+				if (tokens.length==1) {
+					aolsearch=tokens[0];
+					this.categoryRow.aolsearch = aolsearch;
+				}
+			}
+		} else if (line.startsWith("  <dispname>")) {
+			String dispname=null;
+			String[] tokens = null;
+			tokens = line.split("  <dispname>");
+			if (tokens.length==2) {
+				tokens = tokens[1].split("</dispname>");
+				if (tokens.length==1) {
+					dispname=tokens[0];
+					this.categoryRow.dispname = dispname;
+				}
+			}
+		} else if (line.startsWith("  <letterbar r:resource=\"")) { // letterbar
+			String letterbar=null;
+			String[] tokens = null;
+			tokens = line.split("  <letterbar r:resource=\"");
+			if (tokens.length==2) {
+				tokens = tokens[1].split("\"/>");
+				if (tokens.length==1) {
+					letterbar=tokens[0];
+					this.letterbarRow.letterbar = letterbar;
+					this.letterbarRow.store(con);
+				}
+			}
+		} else if (line.startsWith("  <editor r:resource=\"")) { // editor
+			String editor=null;
+			String[] tokens = null;
+			tokens = line.split("  <editor r:resource=\"");
+			if (tokens.length==2) {
+				tokens = tokens[1].split("\"/>");
+				if (tokens.length==1) {
+					editor=tokens[0];
+					this.editorRow.editor = editor;
+					this.editorRow.store(con);
+				}
+			}
+		} else if (line.startsWith("  <related r:resource=\"")) { // related
+			String related=null;
+			String[] tokens = null;
+			tokens = line.split("  <related r:resource=\"");
+			if (tokens.length==2) {
+				tokens = tokens[1].split("\"/>");
+				if (tokens.length==1) {
+					related=tokens[0];
+					this.relatedRow.related = related;
+					this.relatedRow.store(con);
+				}
+			}
+		} else if (line.startsWith("  <altlang r:resource=\"")) { // altlang
+			String language=null;
+			String resource=null;
+			String[] tokens = null;
+			tokens = line.split("  <altlang r:resource=\"");
+			if (tokens.length==2) {
+				tokens = tokens[1].split(":");
+				if (tokens.length==2) {
+					language=tokens[0];
+					tokens = tokens[1].split("\"/>");
+					if (tokens.length==1) {
+						resource=tokens[0];
+						this.altlangRow.language = language;
+						this.altlangRow.resource = resource;
+						this.altlangRow.store(con);
+					}
+				}
+			}
+		} else if (line.startsWith("  <newsGroup r:resource=\"")) { // altlang
+			String type=null;
+			String newsGroup=null;
+			String[] tokens = null;
+			tokens = line.split("  <newsGroup r:resource=\"");
+			if (tokens.length==2) {
+				tokens = tokens[1].split(":");
+				if (tokens.length==2) {
+					type=tokens[0];
+					tokens = tokens[1].split("\"/>");
+					if (tokens.length==1) {
+						newsGroup=tokens[0];
+						this.newsGroupRow.type = type;
+						this.newsGroupRow.newsGroup = newsGroup;
+						this.newsGroupRow.store(con);
+					}
+				}
+			}
+		} else if (line.startsWith("</Topic>")) {
+			processingCategory=false;
+			if (this.fatherCategoryRow!=null && this.categoryRow.Topic.startsWith(this.fatherCategoryRow.Topic)) {
+				this.categoryRow.fatherid = this.fatherCategoryRow.catid;
+			}
+			this.fatherCategoryRow = this.categoryRow;
+			this.categoryRow.store(con);
+		} else if (line.endsWith("</d:Description>")) {
+			String[] tokens = null;
+			tokens = line.split("</d:Description>");
+			if (tokens.length==2) {
+				this.Description= this.Description + tokens[0];
+			}
+			processingCategoryDescription=false;
+			this.categoryRow.Description = this.Description;
+		} else if (this.processingCategoryDescription) {
+			this.Description = this.Description + line;
+		}
+	}
+	public void processCategoryStart(String line) {
+		String Topic=null;
+		String[] tokens = null;
+		tokens = line.split("<Topic r:id=\"");
+		if (tokens.length==2) {
+			tokens = tokens[1].split("\">");
+			if (tokens.length==1) {
+				Topic=tokens[0];
+				processingCategory=true;
+				processingCategoryDescription=false;
+				this.Description=null;
+				this.categoryRow = new uODPCategoryRow();
+				this.categoryRow.Topic = Topic;
+			}
+		}
+	}
 	public void process(String line) {
-		if (!processCategory) {
+		if (!processingCategory) {
 			if (line.startsWith("<Topic r:id=\"")) {
-				String Topic=null;
-				String[] tokens = null;
-				tokens = line.split("<Topic r:id=\"");
-				if (tokens.length==2) {
-					tokens = tokens[1].split("\">");
-					if (tokens.length==1) {
-						Topic=tokens[0];
-						processCategory=true;
-						processCategoryDescription=false;
-						this.Description=null;
-						this.categoryRow = new uODPCategoryRow();
-						this.categoryRow.Topic = Topic;
-					}
-				}
+				this.processCategoryStart(line);
 			}
-		} else {
-			if (line.startsWith("  <catid>")) {
-				int catid=0;
-				String[] tokens = null;
-				tokens = line.split("  <catid>");
-				if (tokens.length==2) {
-					tokens = tokens[1].split("</catid>");
-					if (tokens.length==1) {
-						catid=Integer.parseInt(tokens[0]);
-						this.categoryRow.catid = catid;
-						this.letterbarRow.catid = catid; 
-						this.editorRow.catid = catid; 
-						this.relatedRow.catid = catid; 
-						this.altlangRow.catid = catid; 
-						this.newsGroupRow.catid = catid; 
-					}
-				}
-			} else if (line.startsWith("  <d:Title>")) {
-				String Title=null;
-				String[] tokens = null;
-				tokens = line.split("  <d:Title>");
-				if (tokens.length==2) {
-					tokens = tokens[1].split("</d:Title>");
-					if (tokens.length==1) {
-						Title=tokens[0];
-						this.categoryRow.Title = Title;
-					}
-				}
-			} else if (line.startsWith("  <d:Description>")) {
-				String[] tokens = null;
-				tokens = line.split("  <d:Description>");
-				if (tokens.length==2) {
-					processCategoryDescription=true;
-					this.Description=tokens[1];
-				}
-			} else if (line.startsWith("  <lastUpdate>")) {
-				String lastUpdate=null;
-				String[] tokens = null;
-				tokens = line.split("  <lastUpdate>");
-				if (tokens.length==2) {
-					tokens = tokens[1].split("</lastUpdate>");
-					if (tokens.length==1) {
-						lastUpdate=tokens[0];
-						this.categoryRow.lastUpdate = lastUpdate;
-					}
-				}
-			} else if (line.startsWith("  <aolsearch>")) {
-				String aolsearch=null;
-				String[] tokens = null;
-				tokens = line.split("  <aolsearch>");
-				if (tokens.length==2) {
-					tokens = tokens[1].split("</aolsearch>");
-					if (tokens.length==1) {
-						aolsearch=tokens[0];
-						this.categoryRow.aolsearch = aolsearch;
-					}
-				}
-			} else if (line.startsWith("  <dispname>")) {
-				String dispname=null;
-				String[] tokens = null;
-				tokens = line.split("  <dispname>");
-				if (tokens.length==2) {
-					tokens = tokens[1].split("</dispname>");
-					if (tokens.length==1) {
-						dispname=tokens[0];
-						this.categoryRow.dispname = dispname;
-					}
-				}
-			} else if (line.startsWith("  <letterbar r:resource=\"")) { // letterbar
-				String letterbar=null;
-				String[] tokens = null;
-				tokens = line.split("  <letterbar r:resource=\"");
-				if (tokens.length==2) {
-					tokens = tokens[1].split("\"/>");
-					if (tokens.length==1) {
-						letterbar=tokens[0];
-						this.letterbarRow.letterbar = letterbar;
-						this.letterbarRow.store(con);
-					}
-				}
-			} else if (line.startsWith("  <editor r:resource=\"")) { // editor
-				String editor=null;
-				String[] tokens = null;
-				tokens = line.split("  <editor r:resource=\"");
-				if (tokens.length==2) {
-					tokens = tokens[1].split("\"/>");
-					if (tokens.length==1) {
-						editor=tokens[0];
-						this.editorRow.editor = editor;
-						this.editorRow.store(con);
-					}
-				}
-			} else if (line.startsWith("  <related r:resource=\"")) { // related
-				String related=null;
-				String[] tokens = null;
-				tokens = line.split("  <related r:resource=\"");
-				if (tokens.length==2) {
-					tokens = tokens[1].split("\"/>");
-					if (tokens.length==1) {
-						related=tokens[0];
-						this.relatedRow.related = related;
-						this.relatedRow.store(con);
-					}
-				}
-			} else if (line.startsWith("  <altlang r:resource=\"")) { // altlang
-				String language=null;
-				String resource=null;
-				String[] tokens = null;
-				tokens = line.split("  <altlang r:resource=\"");
-				if (tokens.length==2) {
-					tokens = tokens[1].split(":");
-					if (tokens.length==2) {
-						language=tokens[0];
-						tokens = tokens[1].split("\"/>");
-						if (tokens.length==1) {
-							resource=tokens[0];
-							this.altlangRow.language = language;
-							this.altlangRow.resource = resource;
-							this.altlangRow.store(con);
-						}
-					}
-				}
-			} else if (line.startsWith("  <newsGroup r:resource=\"")) { // altlang
-				String type=null;
-				String newsGroup=null;
-				String[] tokens = null;
-				tokens = line.split("  <newsGroup r:resource=\"");
-				if (tokens.length==2) {
-					tokens = tokens[1].split(":");
-					if (tokens.length==2) {
-						type=tokens[0];
-						tokens = tokens[1].split("\"/>");
-						if (tokens.length==1) {
-							newsGroup=tokens[0];
-							this.newsGroupRow.type = type;
-							this.newsGroupRow.newsGroup = newsGroup;
-							this.newsGroupRow.store(con);
-						}
-					}
-				}
-			} else if (line.startsWith("</Topic>")) {
-				processCategory=false;
-				if (this.fatherCategoryRow!=null && this.categoryRow.Topic.startsWith(this.fatherCategoryRow.Topic)) {
-					this.categoryRow.fatherid = this.fatherCategoryRow.catid;
-				}
-				this.fatherCategoryRow = this.categoryRow;
-				this.categoryRow.store(con);
-			} else if (line.endsWith("</d:Description>")) {
-				String[] tokens = null;
-				tokens = line.split("</d:Description>");
-				if (tokens.length==2) {
-					this.Description= this.Description + tokens[0];
-				}
-				processCategoryDescription=false;
-				this.categoryRow.Description = this.Description;
-			} else if (this.processCategoryDescription) {
-				this.Description = this.Description + line;
-			}
+		} else if (processingCategory) {
+			this.processCategory(line);
 		}
 	}
 }
