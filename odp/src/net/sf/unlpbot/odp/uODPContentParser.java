@@ -85,5 +85,5 @@ package net.sf.unlpbot.odp;
  * @author gni at users.sourceforge.net<p>
  */
 public class uODPContentParser {
-
+	public uODPContentParser(String path) {}
 }

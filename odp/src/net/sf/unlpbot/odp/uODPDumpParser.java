@@ -85,5 +85,21 @@ package net.sf.unlpbot.odp;
  * @author gni at users.sourceforge.net<p>
  */
 public class uODPDumpParser {
-
+	public String path = "F:/dmoz/dmoz.org/";
+	public String structureFile = "structure.rdf.u8";
+	public String contentFile = "content.rdf.u8";
+	protected String structurePath() {
+		return this.path+this.structureFile;
+	}
+	protected String contentPath() {
+		return this.path+this.contentFile;
+	}
+	public uODPStructureParser sparser = null;
+	public uODPContentParser   cparser = null;
+	
+	public uODPDumpParser() {
+		this.sparser = new uODPStructureParser(this.structurePath());
+		this.cparser = new uODPContentParser(this.contentPath());
+	}
+	
 }
