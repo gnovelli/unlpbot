@@ -1,0 +1,56 @@
+/* comparative.jj */
+options {
+	STATIC = false;
+}
+
+PARSER_BEGIN(Comparative)
+	class Comparative {
+		public static void main(String[] args)
+		throws ParseException, TokenMgrError {
+			Comparative parser = new Comparative(System.in);
+			parser.Start();
+		}
+	} 
+PARSER_END(Comparative)
+
+SKIP: {" "}
+SKIP : { "\n" | "\r" | "\r\n" }
+
+TOKEN : { < WORD : (<LETTER>)+ > }
+TOKEN : { < LETTER : <VOWEL> | <CONSONANT> > }
+TOKEN : { < VOWEL : <LCVOWEL> | <UCVOWEL> > }
+TOKEN : { < LCVOWEL: ["a","e","i","o","u"] > }
+TOKEN : { < UCVOWEL: ["A","E","I","O","U"] > }
+TOKEN : { < CONSONANT : <LCCONSONANT> | <UCCONSONANT> > }
+TOKEN : { < LCCONSONANT : ["b"-"d","f"-"h","j"-"n","p"-"t","v"-"z"] > }
+TOKEN : { < UCCONSONANT : ["B"-"D","F"-"H","J"-"N","P"-"T","V"-"Z"] > }
+TOKEN : { < DIGIT: ["0"-"9"] > }
+
+void Start():
+{
+	String value;
+}
+{	
+	(
+		try {
+			value = Expression()
+		} catch (Exception e) {
+			value = "";
+		}
+		{ System.out.println(value); }
+	)*
+	<EOF>
+}
+
+String Expression() throws Exception :
+{
+ Token t;
+ String value="";
+}
+{
+ t = <LETTER>
+ { 
+ 	value = "LCVOWEL: " + t.image; 
+ }
+ { return value; }
+}
