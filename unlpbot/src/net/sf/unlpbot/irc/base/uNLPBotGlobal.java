@@ -88,7 +88,7 @@ public final class uNLPBotGlobal {
    public static final String version = "0.0.1";
    public static final String sqlhost = "127.0.0.1";
    public static final int sqlport = 3306;
-   public static final String sqldb = "ircdb";
+   public static final String sqldb = "unlpbot";
    public static final String sqluser = "root";
    public static final String sqlpass = "";
 }
