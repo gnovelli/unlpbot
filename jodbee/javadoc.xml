@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project default="javadoc">
+<target name="javadoc">
+<javadoc access="protected" author="true" classpath="libs/mysql-connector-java/mysql-connector-java.jar;bin" destdir="doc" nodeprecated="false" nodeprecatedlist="false" noindex="false" nonavbar="false" notree="false" packagenames="net.sf.unlpbot.odp,net.sf.unlpbot.odp.demos,net.sf.unlpbot.odp.sql" source="1.4" sourcepath="src" splitindex="true" use="true" version="true"/>
+</target>
+</project>
