@@ -143,90 +143,84 @@ public class uODPCategoryRow {
 		this.fatherid=fatherid;
 	}
 
-	private int numFields=0;
-
     public String getFields() {
-		numFields=0;
 		boolean onlyMandatories=true;
 		String temp="(";
 		temp = temp + " `Topic`,";
-		numFields=numFields+1;
 		temp = temp + " `catid`,";
-		numFields=numFields+1;
 		if (this.aolsearch!=null && this.aolsearch.length()>0) {
 			temp = temp + " `aolsearch`,";
-			numFields=numFields+1;
 			}
 		if (this.dispname!=null && this.dispname.length()>0) {
 			temp = temp + " `dispname`,";
-			numFields=numFields+1;
 			}
 		if (this.Description!=null && this.Description.length()>0) {
 			temp = temp + " `Description`,";
-			numFields=numFields+1;
 		}
-		temp = temp + " `lastUpdate`,";
-		numFields=numFields+1;
+		if (this.lastUpdate!=null && this.lastUpdate.length()>0) {
+			temp = temp + " `lastUpdate`,";
+		}
 		if (this.fatherid!=0) {
 			temp = temp + " `fatherid`,";
-			numFields=numFields+1;
 			}
 		temp = temp + " `Title` ";
-		numFields=numFields+1;
 		temp = temp + ")";
 		return temp;
 	}
     private int numValues=0;
-	public String setValues() {
+	public void setValues(PreparedStatement stmt) {
+		try {
 		numValues=numValues+1;
 		boolean onlyMandatories=true;
-		String temp="";
-		temp = temp + "'" + this.Topic+ "', '";
+		stmt.setString(numValues, this.Topic);
 		numValues=numValues+1;
-		temp = temp + this.catid + "', '";
+		stmt.setInt(numValues, this.catid);
 		numValues=numValues+1;
 		if (this.aolsearch!=null && this.aolsearch.length()>0) {
-			temp = temp + this.aolsearch + "', '";
+			stmt.setString(numValues, this.aolsearch);
 			numValues=numValues+1;
 			}
 		if (this.dispname!=null && this.dispname.length()>0) {
-			temp = temp + this.dispname + "', '";
+			stmt.setString(numValues, this.dispname);
 			numValues=numValues+1;
 			}
 		if (this.Description!=null && this.Description.length()>0) {
-			temp = temp + uODPGlobal.encode(this.Description) + "', '";
+			stmt.setString(numValues, this.Description);
 			numValues=numValues+1;
 		}
-		temp = temp + this.lastUpdate + "', '";
-		numValues=numValues+1;
+		if (this.lastUpdate!=null && this.lastUpdate.length()>0) {
+			stmt.setString(numValues, this.lastUpdate);
+			numValues=numValues+1;
+		}
 		if (this.fatherid!=0) {
-			temp = temp + this.fatherid + "', '";
+			stmt.setInt(numValues, this.fatherid);
 			numValues=numValues+1;
 			}
-		temp = temp + this.Title +"'\n";
-		numValues=numValues+1;
-		return temp;
+		stmt.setString(numValues, this.Title);
+		} catch (Exception e) {}
 	}
 	
 	public String getValues() {
 		boolean onlyMandatories=true;
 		String temp="";
-		temp = temp + "'" + this.Topic+ "', '";
-		temp = temp + this.catid + "', '";
+		temp = temp + "?,";
+		temp = temp + "?,";
 		if (this.aolsearch!=null && this.aolsearch.length()>0) {
-			temp = temp + this.aolsearch + " ? '";
+			temp = temp + "?,";
 			}
 		if (this.dispname!=null && this.dispname.length()>0) {
-			temp = temp + this.dispname + "', '";
+			temp = temp + "?,";
 			}
 		if (this.Description!=null && this.Description.length()>0) {
-			temp = temp + uODPGlobal.encode(this.Description) + "', '";
+			temp = temp + "?,";
 		}
-		temp = temp + this.lastUpdate + "', '";
+		if (this.lastUpdate!=null && this.lastUpdate.length()>0) {
+			temp = temp + "?,";
+		}
 		if (this.fatherid!=0) {
-			temp = temp + this.fatherid + "', '";
+			temp = temp + "?,";
 			}
-		temp = temp + this.Title +"'\n";
+		temp = temp + "?";
 		return temp;
 	}
 	
@@ -235,20 +229,17 @@ public class uODPCategoryRow {
 		String fields = null;
 		String values = null;
 		String sql = null;
+		PreparedStatement stmt = null;
 		try {
  	  	  if (con.isClosed()) {
 		      con = DriverManager.getConnection("jdbc:mysql://"+uODPGlobal.sqlhost+"/" +uODPGlobal.sqldb+"?user="+uODPGlobal.sqluser+"&password="+uODPGlobal.sqlpass+"&useUnicode=true&characterEncoding=UTF-8");
  	  	  }
 	      fields=this.getFields();
 	      values=this.getValues();
-	      values=this.setValues();
 	      sql =	  "INSERT INTO `odp_categories` " + fields + "\n" +
-				          "VALUES (\n" +
-				          values +
-				          ");";
- 	  	  PreparedStatement stmt = con.prepareStatement(sql);
-		  numValues=numValues+1;
-
+				          "VALUES ( " + values + " );";
+ 	  	  stmt = con.prepareStatement(sql);
+	      this.setValues(stmt);
 	      result = stmt.executeUpdate();
 	      stmt.close();
  	  	  } catch (Exception e) {
