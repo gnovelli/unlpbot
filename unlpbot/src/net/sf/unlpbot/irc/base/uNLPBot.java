@@ -96,7 +96,10 @@ public class uNLPBot extends PircBot {
     public Set channels;
     public Set chatThreads;
     public uNLPBotLog log;
-    public uNLPBotScheme scheme;
+    /**
+     *  Variable used by test function eval (scheme interpreter sitting on an IRC channel).
+     */
+    public uNLPBotScheme scheme; 
     
     public uNLPBot(uNLPBotConf conf) {
 		this.id=conf.id;
@@ -136,33 +139,54 @@ public class uNLPBot extends PircBot {
             this.joinChannel(channel);
         }    	
     }
+    
+    /**
+     * This function gives a simple but fully working scheme interpreter on channel.
+     * Environment is shared by all users and for a whole bot session.
+     * @param channel 
+     * @param message
+     */
+    private void eval(String channel, String message) {
+    	if (message.toLowerCase().startsWith("!eval")) {
+      	  String expression = null;
+      	  expression = message.substring(6);
+      	  Object temp = this.scheme.ueval(expression);
+      	  if (temp!=null) {
+      	  	String result = temp.toString();
+      	  	if (result!=null && result.length()==0) {
+  		  		this.sendMessage(channel,"#!void");
+  	  		} else {
+  		  		this.sendMessage(channel,result);
+  	  		}
+      	  }
+      	} else if (message.toLowerCase().startsWith("!show")) {
+      	  String variable = null;
+      	  Symbol s = null;
+      	  variable = message.substring(6);
+      	  SymbolEnumeration se = this.scheme.env.enumerateSymbols();
+      	  boolean lookfor = false;
+      	  while (se.hasMoreElements()) {
+      	  	s = se.nextSymbol();
+      	  	String ln = s.getLocalName();
+      	  	boolean bln = ln.compareToIgnoreCase(variable)==0;
+      	  	if (bln) {
+      	  		this.sendMessage(channel,s.getValue().toString());
+      	  	}
+      	  	lookfor = bln || lookfor;
+      	  }
+  		  if (!lookfor) {
+  		  	this.sendMessage(channel,variable + " is not bound.");
+  		  }
+      	}
+    }
+    
     public void onMessage(java.lang.String channel,
 				            java.lang.String sender,
 				            java.lang.String login,
 				            java.lang.String hostname,
 				            java.lang.String message) {
-    	if (message.toLowerCase().startsWith("!eval")) {
-    	  String expression = null;
-    	  expression = message.substring(6);
-    	  Object temp = this.scheme.ueval(expression);
-    	} else if (message.toLowerCase().startsWith("!show")) {
-    	  String variable = null;
-    	  Symbol s = null;
-    	  variable = message.substring(6);
-    	  SymbolEnumeration se = this.scheme.env.enumerateSymbols();
-    	  boolean lookfor = false;
-    	  while (se.hasMoreElements()) {
-    	  	s = se.nextSymbol();
-    	  	String ln = s.getLocalName();
-    	  	boolean bln = ln.compareToIgnoreCase(variable)==0;
-    	  	if (bln) {
-    	  		this.sendMessage(channel,s.getValue().toString());
-    	  	}
-    	  	lookfor = bln || lookfor;
-    	  }
-		  if (!lookfor) {
-		  	this.sendMessage(channel,variable + " is not bound.");
-		  }
+    	if ((message.toLowerCase().startsWith("!eval")) || (message.toLowerCase().startsWith("!eval"))) {
+    		this.eval(channel,message);
     	} else {
     		this.log.LogChannelMessage(channel,sender,login,hostname,message);
     	}
