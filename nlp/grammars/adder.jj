@@ -6,7 +6,7 @@ options {
 PARSER_BEGIN(Adder)
 	class Adder {
 		static void main(String[] args)
-		throws ParserException, TokenMgrError {
+		throws ParseException, TokenMgrError {
 			Adder parser = new Adder(System.in);
 			int val = parser.Start();
 			System.out.println(val);
