@@ -18,5 +18,6 @@
 	<classpathentry kind="lib" path="libs/junit.jar"/>
 	<classpathentry kind="lib" path="libs/log4j.jar"/>
 	<classpathentry kind="lib" path="libs/lucene.jar"/>
+	<classpathentry kind="src" path="modsrc"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>

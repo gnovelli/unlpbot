@@ -87,7 +87,7 @@ import gnu.mapping.*;
  * @author gni at users.sourceforge.net<p>
  */
 public class SchemeDemo {
-	public static void main(String[] args) {
+	public static void testMultipleEnvs() {
 		uNLPBotScheme uscheme1 = new uNLPBotScheme("s1");
 		Environment env1 = uscheme1.env;
 		uscheme1.ueval("(define a 2)");
@@ -100,5 +100,27 @@ public class SchemeDemo {
 		System.out.println(s2.getLocalName() + " = " + s2.getValue());
 		s1 = env1.getSymbol("a");
 		System.out.println(s1.getLocalName() + " = " + s1.getValue());
+	}
+	public static void testMore() {
+		uNLPBotScheme uscheme = new uNLPBotScheme();
+		Environment env = uscheme.env;
+		Symbol s = null;
+		uscheme.ueval("(begin (define a 1) (define b 4) (define c (+ a b)) c)");
+		s = env.getSymbol("c");
+		System.out.println(s.getLocalName() + " = " + s.getValue());
+		uscheme.ueval(" (define some-static" + "\n" + 
+						   "(let ((counter 0))" + "\n" +
+						     "(lambda (x)" + "\n" +
+						        "(set! counter (+ counter x))" + "\n" + 
+						        "counter)))" + "\n");
+		for (int i=0;i<10;i++) {
+		uscheme.ueval("(define c (some-static "+i+"))");
+		s = env.getSymbol("c");
+		System.out.println(s.getLocalName() + " = " + s.getValue());
+		}
+	}
+	public static void main(String[] args) {
+		SchemeDemo.testMultipleEnvs();
+		SchemeDemo.testMore();
  	}
 }

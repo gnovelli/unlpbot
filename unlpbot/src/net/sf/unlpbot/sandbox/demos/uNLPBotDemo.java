@@ -104,7 +104,7 @@ public class uNLPBotDemo {
         }
         
         // Disable debugging output.
-        bot.setVerbose(false);
+        bot.setVerbose(true);
         bot.setAutoNickChange(true);
         // Connect to the IRC server.
         bot.connect();
@@ -112,7 +112,7 @@ public class uNLPBotDemo {
 	} 
 	
     public static void main(String[] args) throws Exception {
-    	uNLPBot freenode_bot = uNLPBotDemo.MakeBot("freenode");
+    	uNLPBot freenode_bot = uNLPBotDemo.MakeBot("unlpbot");
     }
     
 }

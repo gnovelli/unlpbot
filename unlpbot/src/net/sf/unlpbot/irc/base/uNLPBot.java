@@ -80,7 +80,8 @@ package net.sf.unlpbot.irc.base;
 import org.jibble.pircbot.*;
 
 import java.util.*;
-
+import net.sf.unlpbot.scheme.*;
+import gnu.mapping.*;
 /**
  * uNLPBot: Unintelligent Natural Language Processing chatter BOT<p>												
  * Copyright (C) 2004. All rights reserved.<p>
@@ -95,6 +96,7 @@ public class uNLPBot extends PircBot {
     public Set channels;
     public Set chatThreads;
     public uNLPBotLog log;
+    public uNLPBotScheme scheme;
 
     public uNLPBot(uNLPBotConf conf) {
 		this.id=conf.id;
@@ -109,6 +111,7 @@ public class uNLPBot extends PircBot {
         this.channels = conf.channels;
         this.chatThreads = new HashSet();
         this.log = new uNLPBotLog(this.id,this);
+        this.scheme = new uNLPBotScheme("" + conf.id);
     }
 	
 	protected void onDisconnect() {
@@ -138,7 +141,21 @@ public class uNLPBot extends PircBot {
 				            java.lang.String login,
 				            java.lang.String hostname,
 				            java.lang.String message) {
-    	this.log.LogChannelMessage(channel,sender,login,hostname,message);
+    	if (message.toLowerCase().startsWith("!eval")) {
+    	  String expression = null;
+    	  expression = message.substring(6);
+    	  Object temp = this.scheme.ueval(expression);
+    	} else if (message.toLowerCase().startsWith("!show")) {
+      	  String variable = null;
+    	  variable = message.substring(6);
+    	  int len = variable.length();
+    	  if (this.scheme.env.isBound("a")) {
+    	  	Symbol s = this.scheme.env.getSymbol("a");
+    	    this.sendMessage(channel,s.getValue().toString());
+    	  }
+    	} else {
+    		this.log.LogChannelMessage(channel,sender,login,hostname,message);
+    	}
     }
     public void onPrivateMessage(java.lang.String sender,
 						            java.lang.String login,

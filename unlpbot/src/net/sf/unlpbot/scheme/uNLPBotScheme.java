@@ -90,7 +90,17 @@ import gnu.mapping.*;
 
 public class uNLPBotScheme extends Scheme {
 	public Environment env = null;
-	public String envname = null;
+	public String envname = "common";
+	public uNLPBotScheme() {
+		super();
+		/**
+		 * FIXME 
+		 * Works but must be fixed with a better solution to avoid
+		 * side effects.
+		 */
+		this.env = new Environment(Scheme.builtin());
+		this.env.setName(this.envname);
+    }
 	public uNLPBotScheme(String envname) {
 		super();
 		this.envname = envname;
@@ -100,10 +110,16 @@ public class uNLPBotScheme extends Scheme {
 		 * side effects.
 		 */
 		this.env = new Environment(Scheme.builtin());
-		this.env.setName(envname);
+		this.env.setName(this.envname);
     }
 	public Object ueval(String exp) {
-		return Scheme.eval(exp,this.env);
+		Object result = null;
+		try {
+		result = Scheme.eval(exp,this.env);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return result;
 	}
 	public void tearDown() {
         this.env = null;
