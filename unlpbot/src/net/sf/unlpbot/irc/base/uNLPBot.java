@@ -97,7 +97,7 @@ public class uNLPBot extends PircBot {
     public Set chatThreads;
     public uNLPBotLog log;
     public uNLPBotScheme scheme;
-
+    
     public uNLPBot(uNLPBotConf conf) {
 		this.id=conf.id;
 		this.language=conf.language;
@@ -146,13 +146,23 @@ public class uNLPBot extends PircBot {
     	  expression = message.substring(6);
     	  Object temp = this.scheme.ueval(expression);
     	} else if (message.toLowerCase().startsWith("!show")) {
-      	  String variable = null;
+    	  String variable = null;
+    	  Symbol s = null;
     	  variable = message.substring(6);
-    	  int len = variable.length();
-    	  if (this.scheme.env.isBound("a")) {
-    	  	Symbol s = this.scheme.env.getSymbol("a");
-    	    this.sendMessage(channel,s.getValue().toString());
+    	  SymbolEnumeration se = this.scheme.env.enumerateSymbols();
+    	  boolean lookfor = false;
+    	  while (se.hasMoreElements()) {
+    	  	s = se.nextSymbol();
+    	  	String ln = s.getLocalName();
+    	  	boolean bln = ln.compareToIgnoreCase(variable)==0;
+    	  	if (bln) {
+    	  		this.sendMessage(channel,s.getValue().toString());
+    	  	}
+    	  	lookfor = bln || lookfor;
     	  }
+		  if (!lookfor) {
+		  	this.sendMessage(channel,variable + " is not bound.");
+		  }
     	} else {
     		this.log.LogChannelMessage(channel,sender,login,hostname,message);
     	}
