@@ -1,0 +1,9 @@
+Square Roots by Newton's Method
+!eval (define (gp N) (car (reverse (let* ((max-index (quotient (- N 3) 2)) (v (make-vector (+ 1 max-index) #t))) (let loop ((i 0) (primes '(2))) (cond ((> i max-index) (reverse primes)) ((vector-ref v i) (let ((prime (+ i i 3))) (do ((j (+ 3 (* 3 i)) (+ j prime))) ((> j max-index)) (vector-set! v j #f))  (loop (+ 1 i) (cons prime primes)))) (else (loop (+ 1 i) primes))))))))
+!eval (define (sqrt-iter guess x) (if (good-enough? guess x) guess (sqrt-iter (improve guess x) x)))
+!eval (define (improve guess x) (average guess (/ x guess)))
+!eval (define (average x y) (/ (+ x y) 2))
+!eval (define (good-enough? guess x) (< (abs (- (square guess) x)) 0.001))
+!eval (define (sqrt x) (sqrt-iter 1.0 x))
+!eval (sqrt (gp 1048576))
+
