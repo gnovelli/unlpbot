@@ -2,5 +2,21 @@
 <classpath>
 	<classpathentry kind="src" path="src"/>
 	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>
+	<classpathentry kind="lib" path="libs/colt/colt.jar"/>
+	<classpathentry kind="lib" path="libs/jung/jung.jar"/>
+	<classpathentry kind="lib" path="libs/commons-collections/commons-collections.jar"/>
+	<classpathentry kind="lib" path="libs/kawa/kawa.jar"/>
+	<classpathentry kind="lib" path="libs/mysql-connector-java/mysql-connector-java.jar"/>
+	<classpathentry kind="lib" path="libs/pdfbox/PDFBox.jar"/>
+	<classpathentry kind="lib" path="libs/xerces/resolver.jar"/>
+	<classpathentry kind="lib" path="libs/xerces/xercesImpl.jar"/>
+	<classpathentry kind="lib" path="libs/xerces/xercesSamples.jar"/>
+	<classpathentry kind="lib" path="libs/xerces/xml-apis.jar"/>
+	<classpathentry kind="lib" path="libs/xerces/xmlParserAPIs.jar"/>
+	<classpathentry kind="lib" path="libs/ant.jar"/>
+	<classpathentry kind="lib" path="libs/checkstyle-all.jar"/>
+	<classpathentry kind="lib" path="libs/junit.jar"/>
+	<classpathentry kind="lib" path="libs/log4j.jar"/>
+	<classpathentry kind="lib" path="libs/lucene.jar"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>
