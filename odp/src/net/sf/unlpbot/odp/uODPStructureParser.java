@@ -104,6 +104,7 @@ public class uODPStructureParser {
 	protected uODPLetterbarRow letterbarRow = null;
 	protected uODPEditorRow editorRow = null;
 	protected uODPAltlangRow altlangRow = null;
+	protected uODPNewsGroupRow newsGroupRow = null;
 	public uODPStructureParser(String path) {
 		this.path = path;
 		
@@ -113,6 +114,7 @@ public class uODPStructureParser {
 		this.letterbarRow = new uODPLetterbarRow();
 		this.editorRow = new uODPEditorRow();
 		this.altlangRow = new uODPAltlangRow();
+		this.newsGroupRow = new uODPNewsGroupRow();
 	}
 	public void connect() {
 	    try {
@@ -188,6 +190,7 @@ public class uODPStructureParser {
 						this.letterbarRow.catid = catid; 
 						this.editorRow.catid = catid; 
 						this.altlangRow.catid = catid; 
+						this.newsGroupRow.catid = catid; 
 					}
 				}
 			} else if (line.startsWith("  <d:Title>")) {
@@ -265,8 +268,7 @@ public class uODPStructureParser {
 						this.editorRow.store(con);
 					}
 				}
-			} else 
-				if (line.startsWith("  <altlang r:resource=\"")) { // altlang
+			} else if (line.startsWith("  <altlang r:resource=\"")) { // altlang
 				String language=null;
 				String resource=null;
 				String[] tokens = null;
@@ -281,6 +283,24 @@ public class uODPStructureParser {
 							this.altlangRow.language = language;
 							this.altlangRow.resource = resource;
 							this.altlangRow.store(con);
+						}
+					}
+				}
+			} else if (line.startsWith("  <newsGroup r:resource=\"")) { // altlang
+				String type=null;
+				String newsGroup=null;
+				String[] tokens = null;
+				tokens = line.split("  <newsGroup r:resource=\"");
+				if (tokens.length==2) {
+					tokens = tokens[1].split(":");
+					if (tokens.length==2) {
+						type=tokens[0];
+						tokens = tokens[1].split("\"/>");
+						if (tokens.length==1) {
+							newsGroup=tokens[0];
+							this.newsGroupRow.type = type;
+							this.newsGroupRow.newsGroup = newsGroup;
+							this.newsGroupRow.store(con);
 						}
 					}
 				}
