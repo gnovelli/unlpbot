@@ -214,6 +214,17 @@ public class uODPStructureParser {
 						this.categoryRow.aolsearch = aolsearch;
 					}
 				}
+			} else if (line.startsWith("  <dispname>")) {
+				String dispname=null;
+				String[] tokens = null;
+				tokens = line.split("  <dispname>");
+				if (tokens.length==2) {
+					tokens = tokens[1].split("</dispname>");
+					if (tokens.length==1) {
+						dispname=tokens[0];
+						this.categoryRow.dispname = dispname;
+					}
+				}
 			} else if (line.startsWith("  <letterbar r:resource=\"")) { // letterbar
 				String letterbar=null;
 				String[] tokens = null;
