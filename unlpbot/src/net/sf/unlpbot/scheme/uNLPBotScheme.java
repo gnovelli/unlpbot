@@ -88,14 +88,21 @@ import gnu.mapping.*;
  * @author gni at users.sourceforge.net<p>
  */
 
-public class uNLPBotScheme {
+public class uNLPBotScheme extends Scheme {
 	public Environment env = null;
-	public Scheme scheme = null;
-	public uNLPBotScheme() {
+	public String envname = null;
+	public uNLPBotScheme(String envname) {
+		super();
+		//this.env = Scheme.builtin();
+		this.envname = envname;
+		this.env = new Environment(Scheme.builtin());
+		this.env.setName(envname);
     }
+	public Object ueval(String exp) {
+		return Scheme.eval(exp,this.env);
+	}
 	public void tearDown() {
         this.env = null;
-        this.scheme = null;
         System.gc();
 	}
 }

@@ -77,7 +77,7 @@
 
 package net.sf.unlpbot.sandbox.demos;
 
-import kawa.standard.*;
+import net.sf.unlpbot.scheme.*;
 import gnu.mapping.*;
 /**
  * uNLPBot: Unintelligent Natural Language Processing chatter BOT<p>												
@@ -87,15 +87,18 @@ import gnu.mapping.*;
  * @author gni at users.sourceforge.net<p>
  */
 public class SchemeDemo {
-
 	public static void main(String[] args) {
-		Environment env = Scheme.builtin();
-		SymbolEnumeration se = null;
-
-		Scheme.eval("(define a 1)",env);
-		Scheme.eval("(define b 3)",env);
-		Scheme.eval("(define c (+ a b))",env);
-		Symbol s = env.getSymbol("c");
-		System.out.println(s.getLocalName() + " = " + s.getValue());
+		uNLPBotScheme uscheme1 = new uNLPBotScheme("s1");
+		Environment env1 = uscheme1.env;
+		uscheme1.ueval("(define a 2)");
+		Symbol s1 = env1.getSymbol("a");
+		System.out.println(s1.getLocalName() + " = " + s1.getValue());
+		uNLPBotScheme uscheme2 = new uNLPBotScheme("s2");
+		Environment env2 = uscheme2.env;
+		uscheme2.ueval("(define a 1)");
+		Symbol s2 = env2.getSymbol("a");
+		System.out.println(s2.getLocalName() + " = " + s2.getValue());
+		s1 = env1.getSymbol("a");
+		System.out.println(s1.getLocalName() + " = " + s1.getValue());
  	}
 }
