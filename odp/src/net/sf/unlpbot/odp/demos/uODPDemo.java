@@ -91,5 +91,7 @@ public class uODPDemo {
 	public static void main(String[] args) {
 		uODPDumpParser odpdp = new uODPDumpParser();
 		odpdp.parse();
+		//uODPCategoryRow categoryRow = new uODPCategoryRow(0,"Top","2004-10-18 16:41:05","Top");
+		//System.out.println(categoryRow);
 	}
 }

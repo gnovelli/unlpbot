@@ -77,6 +77,11 @@
 
 package net.sf.unlpbot.odp.sql;
 
+import net.sf.unlpbot.odp.uODPGlobal;
+
+import java.sql.*;
+
+
 /**
  * uNLPBot: Unintelligent Natural Language Processing chatter BOT<p>												
  * Copyright (C) 2004. All rights reserved.<p>
@@ -95,8 +100,14 @@ public class uODPCategoryRow {
 	public String dispname = null;
 	public String Description = null;
 	// Optional fields with mandatory value
-	public int priority=0;
 	public int fatherid=0;
+	public 	uODPCategoryRow() {
+		this.catid = 0;
+		this.Topic = null;
+		this.lastUpdate = null;
+		this.Title = null;
+		this.fatherid=0;
+	}
 	
 	public 	uODPCategoryRow(int catid,
 							String Topic,
@@ -107,7 +118,6 @@ public class uODPCategoryRow {
 		this.lastUpdate = lastUpdate;
 		this.Title = Title;
 		this.fatherid=0;
-		this.priority=0;
 	}
 	public 	uODPCategoryRow(int catid,
 							String Topic,
@@ -119,7 +129,6 @@ public class uODPCategoryRow {
 		this.lastUpdate = lastUpdate;
 		this.Title = Title;
 		this.fatherid=fatherid;
-		this.priority=0;
 	}
 	public 	uODPCategoryRow(int catid,
 							String Topic,
@@ -132,17 +141,119 @@ public class uODPCategoryRow {
 		this.lastUpdate = lastUpdate;
 		this.Title = Title;
 		this.fatherid=fatherid;
-		this.priority=priority;
 	}
-	public String toString() {
-		String temp="";
-		temp = temp + "<Topic r:id=\"" + this.Topic + "\">" + "\n";
-		temp = temp + "  <catid>" + this.catid + "</catid>" + "\n";
-		temp = temp + "  <d:Title>" + this.Title + "</d:Title>" + "\n";
+
+	private int numFields=0;
+
+    public String getFields() {
+		numFields=0;
+		boolean onlyMandatories=true;
+		String temp="(";
+		temp = temp + " `Topic`,";
+		numFields=numFields+1;
+		temp = temp + " `catid`,";
+		numFields=numFields+1;
+		if (this.aolsearch!=null && this.aolsearch.length()>0) {
+			temp = temp + " `aolsearch`,";
+			numFields=numFields+1;
+			}
+		if (this.dispname!=null && this.dispname.length()>0) {
+			temp = temp + " `dispname`,";
+			numFields=numFields+1;
+			}
 		if (this.Description!=null && this.Description.length()>0) {
-		temp = temp + "  <d:Description>" + this.Description + "</d:Description>" + "\n";
+			temp = temp + " `Description`,";
+			numFields=numFields+1;
 		}
-		temp = temp + "  <lastUpdate>" + this.lastUpdate + "</lastUpdate>" + "\n";
+		temp = temp + " `lastUpdate`,";
+		numFields=numFields+1;
+		if (this.fatherid!=0) {
+			temp = temp + " `fatherid`,";
+			numFields=numFields+1;
+			}
+		temp = temp + " `Title` ";
+		numFields=numFields+1;
+		temp = temp + ")";
 		return temp;
+	}
+    private int numValues=0;
+	public String setValues() {
+		numValues=numValues+1;
+		boolean onlyMandatories=true;
+		String temp="";
+		temp = temp + "'" + this.Topic+ "', '";
+		numValues=numValues+1;
+		temp = temp + this.catid + "', '";
+		numValues=numValues+1;
+		if (this.aolsearch!=null && this.aolsearch.length()>0) {
+			temp = temp + this.aolsearch + "', '";
+			numValues=numValues+1;
+			}
+		if (this.dispname!=null && this.dispname.length()>0) {
+			temp = temp + this.dispname + "', '";
+			numValues=numValues+1;
+			}
+		if (this.Description!=null && this.Description.length()>0) {
+			temp = temp + uODPGlobal.encode(this.Description) + "', '";
+			numValues=numValues+1;
+		}
+		temp = temp + this.lastUpdate + "', '";
+		numValues=numValues+1;
+		if (this.fatherid!=0) {
+			temp = temp + this.fatherid + "', '";
+			numValues=numValues+1;
+			}
+		temp = temp + this.Title +"'\n";
+		numValues=numValues+1;
+		return temp;
+	}
+	
+	public String getValues() {
+		boolean onlyMandatories=true;
+		String temp="";
+		temp = temp + "'" + this.Topic+ "', '";
+		temp = temp + this.catid + "', '";
+		if (this.aolsearch!=null && this.aolsearch.length()>0) {
+			temp = temp + this.aolsearch + " ? '";
+			}
+		if (this.dispname!=null && this.dispname.length()>0) {
+			temp = temp + this.dispname + "', '";
+			}
+		if (this.Description!=null && this.Description.length()>0) {
+			temp = temp + uODPGlobal.encode(this.Description) + "', '";
+		}
+		temp = temp + this.lastUpdate + "', '";
+		if (this.fatherid!=0) {
+			temp = temp + this.fatherid + "', '";
+			}
+		temp = temp + this.Title +"'\n";
+		return temp;
+	}
+	
+	public int store(Connection con) {
+		int result=0;
+		String fields = null;
+		String values = null;
+		String sql = null;
+		try {
+ 	  	  if (con.isClosed()) {
+		      con = DriverManager.getConnection("jdbc:mysql://"+uODPGlobal.sqlhost+"/" +uODPGlobal.sqldb+"?user="+uODPGlobal.sqluser+"&password="+uODPGlobal.sqlpass+"&useUnicode=true&characterEncoding=UTF-8");
+ 	  	  }
+	      fields=this.getFields();
+	      values=this.getValues();
+	      values=this.setValues();
+	      sql =	  "INSERT INTO `odp_categories` " + fields + "\n" +
+				          "VALUES (\n" +
+				          values +
+				          ");";
+ 	  	  PreparedStatement stmt = con.prepareStatement(sql);
+		  numValues=numValues+1;
+
+	      result = stmt.executeUpdate();
+	      stmt.close();
+ 	  	  } catch (Exception e) {
+ 	  	  	result=0;
+ 	  	  }
+		return result;
 	}
 }

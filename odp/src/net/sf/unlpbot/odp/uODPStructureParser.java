@@ -78,6 +78,11 @@
 package net.sf.unlpbot.odp;
 
 import java.io.*;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+
+import net.sf.unlpbot.odp.sql.*;
 
 /**
  * uNLPBot: Unintelligent Natural Language Processing chatter BOT<p>												
@@ -87,22 +92,158 @@ import java.io.*;
  * @author gni at users.sourceforge.net<p>
  */
 public class uODPStructureParser {
+    public Connection con;
+	
 	public String path=null;
+	protected boolean processCategory = false;
+	protected uODPCategoryRow categoryRow = null;
+	protected boolean processCategoryDescription = false;
+	protected String Description = null;
+	protected uODPCategoryRow fatherCategoryRow = null;
+	protected uODPLetterbarRow letterbarRow = null;
 	public uODPStructureParser(String path) {
 		this.path = path;
+		
+		this.processCategory = false;
+		this.categoryRow = null;
+		this.processCategoryDescription = false;
+		this.letterbarRow = new uODPLetterbarRow();
+	}
+	public void connect() {
+	    try {
+		      Class.forName("com.mysql.jdbc.Driver");
+		    } 
+		    catch (ClassNotFoundException e) {
+		      System.out.println("Exception: Cannot Load JDBC Driver");
+		      return;
+		    }
+		  
+		    try {
+		      this.con = DriverManager.getConnection("jdbc:mysql://"+uODPGlobal.sqlhost+"/" +uODPGlobal.sqldb+"?user="+uODPGlobal.sqluser+"&password="+uODPGlobal.sqlpass+"&useUnicode=true&characterEncoding=UTF-8");
+		    }
+		    catch (SQLException e) {
+		      System.out.println("SQL Exception: " + e.getMessage());
+		      e.printStackTrace(System.out);
+		    } 
 	}
 	public void parse() {
-	    try {
-	        BufferedReader in = new BufferedReader(new FileReader(this.path));
-	        String line;
-	        while ((line = in.readLine()) != null) {
-	            process(line);
-	        }
-	        in.close();
-	    } catch (IOException e) {
-	    }
+		this.connect();
+		try {
+			if (!this.con.isClosed()) {
+			    try {
+			        BufferedReader in = new BufferedReader(new FileReader(this.path));
+			        String line;
+			        while ((line = in.readLine()) != null) {
+			            process(line);
+			        }
+			        in.close();
+			    } catch (IOException e) {
+			    }
+			}
+		} catch (Exception e) {}
 	}
+
 	public void process(String line) {
-		System.out.println(line);
+		if (!processCategory) {
+			if (line.startsWith("<Topic r:id=\"")) {
+				String Topic=null;
+				String[] tokens = null;
+				tokens = line.split("<Topic r:id=\"");
+				if (tokens.length==2) {
+					tokens = tokens[1].split("\">");
+					if (tokens.length==1) {
+						Topic=tokens[0];
+						processCategory=true;
+						processCategoryDescription=false;
+						this.Description=null;
+						this.categoryRow = new uODPCategoryRow();
+						this.categoryRow.Topic = Topic;
+					}
+				}
+			}
+		} else {
+			if (line.startsWith("  <catid>")) {
+				int catid=0;
+				String[] tokens = null;
+				tokens = line.split("  <catid>");
+				if (tokens.length==2) {
+					tokens = tokens[1].split("</catid>");
+					if (tokens.length==1) {
+						catid=Integer.parseInt(tokens[0]);
+						this.categoryRow.catid = catid;
+						this.letterbarRow.catid = catid; 
+					}
+				}
+			} else if (line.startsWith("  <d:Title>")) {
+				String Title=null;
+				String[] tokens = null;
+				tokens = line.split("  <d:Title>");
+				if (tokens.length==2) {
+					tokens = tokens[1].split("</d:Title>");
+					if (tokens.length==1) {
+						Title=tokens[0];
+						this.categoryRow.Title = Title;
+					}
+				}
+			} else if (line.startsWith("  <d:Description>")) {
+				String[] tokens = null;
+				tokens = line.split("  <d:Description>");
+				if (tokens.length==2) {
+					processCategoryDescription=true;
+					this.Description=tokens[1];
+				}
+			} else if (line.startsWith("  <lastUpdate>")) {
+				String lastUpdate=null;
+				String[] tokens = null;
+				tokens = line.split("  <lastUpdate>");
+				if (tokens.length==2) {
+					tokens = tokens[1].split("</lastUpdate>");
+					if (tokens.length==1) {
+						lastUpdate=tokens[0];
+						this.categoryRow.lastUpdate = lastUpdate;
+					}
+				}
+			} else if (line.startsWith("  <aolsearch>")) {
+				String aolsearch=null;
+				String[] tokens = null;
+				tokens = line.split("  <aolsearch>");
+				if (tokens.length==2) {
+					tokens = tokens[1].split("</aolsearch>");
+					if (tokens.length==1) {
+						aolsearch=tokens[0];
+						this.categoryRow.aolsearch = aolsearch;
+					}
+				}
+			} else if (line.startsWith("  <letterbar r:resource=\"")) { // letterbar
+				String letterbar=null;
+				String[] tokens = null;
+				tokens = line.split("  <letterbar r:resource=\"");
+				if (tokens.length==2) {
+					tokens = tokens[1].split("\"/>");
+					if (tokens.length==1) {
+						letterbar=tokens[0];
+						this.letterbarRow.letterbar = letterbar;
+						System.out.println(this.letterbarRow);
+					}
+				}
+			} else if (line.startsWith("</Topic>")) {
+				processCategory=false;
+				if (this.fatherCategoryRow!=null && this.categoryRow.Topic.startsWith(this.fatherCategoryRow.Topic)) {
+					this.categoryRow.fatherid = this.fatherCategoryRow.catid;
+				}
+				this.fatherCategoryRow = this.categoryRow;
+				this.categoryRow.store(con);
+			} else if (line.endsWith("</d:Description>")) {
+				String[] tokens = null;
+				tokens = line.split("</d:Description>");
+				if (tokens.length==2) {
+					this.Description= this.Description + tokens[0];
+				}
+				processCategoryDescription=false;
+				this.categoryRow.Description = this.Description;
+			} else if (this.processCategoryDescription) {
+				this.Description = this.Description + line;
+			}
+		}
 	}
 }
