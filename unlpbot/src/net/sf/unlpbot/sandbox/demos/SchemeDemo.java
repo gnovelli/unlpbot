@@ -94,26 +94,8 @@ public class SchemeDemo {
 
 		Scheme.eval("(define a 1)",env);
 		Scheme.eval("(define b 3)",env);
-		se = env.enumerateAllSymbols();
-		while (se.hasMoreElements()) {
-			Symbol s = se.nextSymbol();
-			String lname = s.getLocalName();
-			if (lname.compareToIgnoreCase("a")==0) {
-				System.out.println(s.getLocalName() + " = " + s.getValue());
-			}
-			if (lname.compareToIgnoreCase("b")==0) {
-				System.out.println(s.getLocalName() + " = " + s.getValue());
-			}
-		}
-
 		Scheme.eval("(define c (+ a b))",env);
-		se = env.enumerateAllSymbols();
-		while (se.hasMoreElements()) {
-			Symbol s = se.nextSymbol();
-			String lname = s.getLocalName();
-			if (lname.compareToIgnoreCase("c")==0) {
-				System.out.println(s.getLocalName() + " = " + s.getValue());
-			}
-		}
+		Symbol s = env.getSymbol("c");
+		System.out.println(s.getLocalName() + " = " + s.getValue());
  	}
 }
