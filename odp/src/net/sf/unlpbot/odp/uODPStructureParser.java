@@ -103,6 +103,7 @@ public class uODPStructureParser {
 	
 	protected uODPLetterbarRow letterbarRow = null;
 	protected uODPEditorRow editorRow = null;
+	protected uODPRelatedRow relatedRow = null;
 	protected uODPAltlangRow altlangRow = null;
 	protected uODPNewsGroupRow newsGroupRow = null;
 	public uODPStructureParser(String path) {
@@ -113,6 +114,7 @@ public class uODPStructureParser {
 		this.processCategoryDescription = false;
 		this.letterbarRow = new uODPLetterbarRow();
 		this.editorRow = new uODPEditorRow();
+		this.relatedRow = new uODPRelatedRow();
 		this.altlangRow = new uODPAltlangRow();
 		this.newsGroupRow = new uODPNewsGroupRow();
 	}
@@ -189,6 +191,7 @@ public class uODPStructureParser {
 						this.categoryRow.catid = catid;
 						this.letterbarRow.catid = catid; 
 						this.editorRow.catid = catid; 
+						this.relatedRow.catid = catid; 
 						this.altlangRow.catid = catid; 
 						this.newsGroupRow.catid = catid; 
 					}
@@ -266,6 +269,18 @@ public class uODPStructureParser {
 						editor=tokens[0];
 						this.editorRow.editor = editor;
 						this.editorRow.store(con);
+					}
+				}
+			} else if (line.startsWith("  <related r:resource=\"")) { // related
+				String related=null;
+				String[] tokens = null;
+				tokens = line.split("  <related r:resource=\"");
+				if (tokens.length==2) {
+					tokens = tokens[1].split("\"/>");
+					if (tokens.length==1) {
+						related=tokens[0];
+						this.relatedRow.related = related;
+						this.relatedRow.store(con);
 					}
 				}
 			} else if (line.startsWith("  <altlang r:resource=\"")) { // altlang
