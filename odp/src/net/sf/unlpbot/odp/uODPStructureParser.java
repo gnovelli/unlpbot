@@ -223,7 +223,7 @@ public class uODPStructureParser {
 					if (tokens.length==1) {
 						letterbar=tokens[0];
 						this.letterbarRow.letterbar = letterbar;
-						System.out.println(this.letterbarRow);
+						//System.out.println(this.letterbarRow);
 					}
 				}
 			} else if (line.startsWith("</Topic>")) {
@@ -233,6 +233,10 @@ public class uODPStructureParser {
 				}
 				this.fatherCategoryRow = this.categoryRow;
 				this.categoryRow.store(con);
+				int m=uODPCategoryRow.numtotals % 1000;
+				if (m==0) {
+					System.out.println("At time " + System.nanoTime() + " were stored " + uODPCategoryRow.numoks + " of " + uODPCategoryRow.numtotals + " with errors " + uODPCategoryRow.numerrors);
+				}
 			} else if (line.endsWith("</d:Description>")) {
 				String[] tokens = null;
 				tokens = line.split("</d:Description>");

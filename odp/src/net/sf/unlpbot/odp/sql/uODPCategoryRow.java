@@ -90,6 +90,9 @@ import java.sql.*;
  * @author gni at users.sourceforge.net<p>
  */
 public class uODPCategoryRow {
+	public static int numerrors=0;
+	public static int numoks=0;
+	public static int numtotals=0;
 	// Mandatory fields
 	public String Topic = null;
 	public int catid = 0;
@@ -225,6 +228,8 @@ public class uODPCategoryRow {
 	}
 	
 	public int store(Connection con) {
+		numtotals=numtotals+1;
+		
 		int result=0;
 		String fields = null;
 		String values = null;
@@ -242,7 +247,9 @@ public class uODPCategoryRow {
 	      this.setValues(stmt);
 	      result = stmt.executeUpdate();
 	      stmt.close();
+	      numoks=numoks+1;
  	  	  } catch (Exception e) {
+ 	  	  	numerrors=numerrors+1;
  	  	  	result=0;
  	  	  }
 		return result;
