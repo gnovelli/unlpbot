@@ -80,8 +80,11 @@ package net.sf.unlpbot.irc.base;
 import org.jibble.pircbot.*;
 
 import java.util.*;
+
 import net.sf.unlpbot.scheme.*;
+import net.sf.unlpbot.searchengines.google.uGoogleWhatIs;
 import gnu.mapping.*;
+
 /**
  * uNLPBot: Unintelligent Natural Language Processing chatter BOT<p>												
  * Copyright (C) 2004. All rights reserved.<p>
@@ -139,6 +142,32 @@ public class uNLPBot extends PircBot {
             this.joinChannel(channel);
         }    	
     }
+    private String whatis(String message) {
+    	String result=null;
+    	if (message.toLowerCase().startsWith("!whatis")) {
+      	  	String expression = null;
+      	  	String what = message.substring(8);
+      	  	boolean found=false;
+      	  	int num=10;
+			uGoogleWhatIs whatis = new uGoogleWhatIs(what,num);
+			whatis.doSearch();
+			for (int i=0;i<num && !found;i++) {
+				Vector v = whatis.getDefinitions(i);
+				if (v!=null) {
+				  int n=v.size();
+					  for (int j=0;j<n;j++) {
+					  	result=v.elementAt(j).toString();
+					  	found=true;
+						break;
+					  }
+				}
+				if (found) {
+					break;
+				}
+			}
+    	}
+    	return result;
+    }
     
     /**
      * This function gives a simple but fully working scheme interpreter on channel.
@@ -187,6 +216,11 @@ public class uNLPBot extends PircBot {
 				            java.lang.String message) {
     	if ((message.toLowerCase().startsWith("!eval")) || (message.toLowerCase().startsWith("!eval"))) {
     		this.eval(channel,message);
+    	} else if (message.startsWith("!whatis")) {
+    		String answer = this.whatis(message);
+    		if (answer!=null) {
+    			this.sendMessage(channel,sender + ": " + answer);
+    		}
     	} else {
     		this.log.LogChannelMessage(channel,sender,login,hostname,message);
     	}
