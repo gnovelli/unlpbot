@@ -93,8 +93,12 @@ public class uNLPBotScheme extends Scheme {
 	public String envname = null;
 	public uNLPBotScheme(String envname) {
 		super();
-		//this.env = Scheme.builtin();
 		this.envname = envname;
+		/**
+		 * FIXME 
+		 * Works but must be fixed with a better solution to avoid
+		 * side effects.
+		 */
 		this.env = new Environment(Scheme.builtin());
 		this.env.setName(envname);
     }
