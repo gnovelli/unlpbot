@@ -19,5 +19,10 @@
 	<classpathentry kind="lib" path="libs/log4j.jar"/>
 	<classpathentry kind="lib" path="libs/lucene.jar"/>
 	<classpathentry kind="src" path="modsrc"/>
+	<classpathentry kind="lib" path="libs/js.jar"/>
+	<classpathentry kind="lib" path="libs/nekohtml.jar"/>
+	<classpathentry kind="lib" path="libs/servlet.jar"/>
+	<classpathentry kind="lib" path="libs/Tidy.jar"/>
+	<classpathentry kind="lib" path="libs/httpunit/httpunit.jar"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>
