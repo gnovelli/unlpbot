@@ -98,11 +98,6 @@ public class uODPLetterbarRow {
 		this.letterbar = letterbar;
 		this.catid=catid;
 	}
-	public String toString() {
-		String temp="";
-		temp = temp + "<lettebar r:resource=\"" + this.letterbar + "\" catid="+this.catid+"/>";
-		return temp;
-	}
     public String getFields() {
 		String temp="(";
 		temp = temp + " `letterbar`,";

@@ -77,6 +77,12 @@
 
 package net.sf.unlpbot.odp.sql;
 
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+
+import net.sf.unlpbot.odp.uODPGlobal;
+
 /**
  * uNLPBot: Unintelligent Natural Language Processing chatter BOT<p>												
  * Copyright (C) 2004. All rights reserved.<p>
@@ -85,5 +91,60 @@ package net.sf.unlpbot.odp.sql;
  * @author gni at users.sourceforge.net<p>
  */
 public class uODPAltlangRow {
-
+	public String language = null;
+	public String resource = null;
+	public int catid = 0;
+	public uODPAltlangRow() {}
+	public uODPAltlangRow(String language, String resource, int catid) {
+		this.language = language;
+		this.resource = resource;
+		this.catid=catid;
+	}
+    public String getFields() {
+		String temp="(";
+		temp = temp + " `language`,";
+		temp = temp + " `resource`,";
+		temp = temp + " `catid` ";
+		temp = temp + ")";
+		return temp;
+	}
+	public void setValues(PreparedStatement stmt) {
+		try {
+			stmt.setString(1, this.language);
+			stmt.setString(2, this.resource);
+			stmt.setInt(3, this.catid);
+		} catch (Exception e) {}
+	}
+	
+	public String getValues() {
+		String temp="";
+		temp = temp + "?,";
+		temp = temp + "?,";
+		temp = temp + "?";
+		return temp;
+	}
+	
+	public int store(Connection con) {
+		int result=0;
+		String fields = null;
+		String values = null;
+		String sql = null;
+		PreparedStatement stmt = null;
+		try {
+ 	  	  if (con.isClosed()) {
+		      con = DriverManager.getConnection("jdbc:mysql://"+uODPGlobal.sqlhost+"/" +uODPGlobal.sqldb+"?user="+uODPGlobal.sqluser+"&password="+uODPGlobal.sqlpass+"&useUnicode=true&characterEncoding=UTF-8");
+ 	  	  }
+	      fields=this.getFields();
+	      values=this.getValues();
+	      sql =	  "INSERT INTO `odp_altlangs` " + fields + "\n" +
+				          "VALUES ( " + values + " );";
+ 	  	  stmt = con.prepareStatement(sql);
+	      this.setValues(stmt);
+	      result = stmt.executeUpdate();
+	      stmt.close();
+ 	  	  } catch (Exception e) {
+ 	  	  	result=0;
+ 	  	  }
+		return result;
+	}
 }

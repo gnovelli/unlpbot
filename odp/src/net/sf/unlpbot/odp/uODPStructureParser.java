@@ -102,6 +102,8 @@ public class uODPStructureParser {
 	protected uODPCategoryRow fatherCategoryRow = null;
 	
 	protected uODPLetterbarRow letterbarRow = null;
+	protected uODPEditorRow editorRow = null;
+	protected uODPAltlangRow altlangRow = null;
 	public uODPStructureParser(String path) {
 		this.path = path;
 		
@@ -109,6 +111,8 @@ public class uODPStructureParser {
 		this.categoryRow = null;
 		this.processCategoryDescription = false;
 		this.letterbarRow = new uODPLetterbarRow();
+		this.editorRow = new uODPEditorRow();
+		this.altlangRow = new uODPAltlangRow();
 	}
 	public void connect() {
 	    try {
@@ -182,6 +186,8 @@ public class uODPStructureParser {
 						catid=Integer.parseInt(tokens[0]);
 						this.categoryRow.catid = catid;
 						this.letterbarRow.catid = catid; 
+						this.editorRow.catid = catid; 
+						this.altlangRow.catid = catid; 
 					}
 				}
 			} else if (line.startsWith("  <d:Title>")) {
@@ -245,6 +251,37 @@ public class uODPStructureParser {
 						letterbar=tokens[0];
 						this.letterbarRow.letterbar = letterbar;
 						this.letterbarRow.store(con);
+					}
+				}
+			} else if (line.startsWith("  <editor r:resource=\"")) { // editor
+				String editor=null;
+				String[] tokens = null;
+				tokens = line.split("  <editor r:resource=\"");
+				if (tokens.length==2) {
+					tokens = tokens[1].split("\"/>");
+					if (tokens.length==1) {
+						editor=tokens[0];
+						this.editorRow.editor = editor;
+						this.editorRow.store(con);
+					}
+				}
+			} else 
+				if (line.startsWith("  <altlang r:resource=\"")) { // altlang
+				String language=null;
+				String resource=null;
+				String[] tokens = null;
+				tokens = line.split("  <altlang r:resource=\"");
+				if (tokens.length==2) {
+					tokens = tokens[1].split(":");
+					if (tokens.length==2) {
+						language=tokens[0];
+						tokens = tokens[1].split("\"/>");
+						if (tokens.length==1) {
+							resource=tokens[0];
+							this.altlangRow.language = language;
+							this.altlangRow.resource = resource;
+							this.altlangRow.store(con);
+						}
 					}
 				}
 			} else if (line.startsWith("</Topic>")) {
