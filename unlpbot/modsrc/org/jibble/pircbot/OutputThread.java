@@ -10,7 +10,7 @@ a commercial license is also provided. Full license information can be
 found at http://www.jibble.org/licenses/
 
 $Author: gni $
-$Id: OutputThread.java,v 1.1 2004/12/03 14:52:09 gni Exp $
+$Id: OutputThread.java,v 1.2 2004/12/03 15:17:14 gni Exp $
 
 */
 
@@ -18,7 +18,6 @@ $Id: OutputThread.java,v 1.1 2004/12/03 14:52:09 gni Exp $
 package org.jibble.pircbot;
 
 import java.io.*;
-import java.net.*;
 
 /**
  * A Thread which is responsible for sending messages to the IRC server.

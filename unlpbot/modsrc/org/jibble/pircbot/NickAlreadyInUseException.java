@@ -10,7 +10,7 @@ a commercial license is also provided. Full license information can be
 found at http://www.jibble.org/licenses/
 
 $Author: gni $
-$Id: NickAlreadyInUseException.java,v 1.1 2004/12/03 14:52:09 gni Exp $
+$Id: NickAlreadyInUseException.java,v 1.2 2004/12/03 15:17:14 gni Exp $
 
 */
 
@@ -28,7 +28,7 @@ package org.jibble.pircbot;
  * @version    1.4.2 (Build time: Mon Jul 19 21:43:50 2004)
  */
 public class NickAlreadyInUseException extends IrcException {
-    
+    private static final long serialVersionUID = 8523482265322883148L;
     /**
      * Constructs a new IrcException.
      *

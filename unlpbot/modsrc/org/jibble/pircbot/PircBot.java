@@ -10,7 +10,7 @@ a commercial license is also provided. Full license information can be
 found at http://www.jibble.org/licenses/
 
 $Author: gni $
-$Id: PircBot.java,v 1.1 2004/12/03 14:52:09 gni Exp $
+$Id: PircBot.java,v 1.2 2004/12/03 15:17:14 gni Exp $
 
 */
 
@@ -72,6 +72,19 @@ public abstract class PircBot implements ReplyConstants {
      * for changing the default settings if required.
      */
     public PircBot() {}
+
+    
+    /**
+     * Attempt to connect to the specified IRC server.
+     * The onConnect method is called upon success.
+     *
+     * @throws IOException if it was not possible to connect to the server.
+     * @throws IrcException if the server would not let us join it.
+     * @throws NickAlreadyInUseException if our nick is already in use on the server.
+     */
+    protected synchronized void connect() throws IOException, IrcException, NickAlreadyInUseException {
+        this.connect(this._server,this._port, null);
+    }
     
     
     /**
@@ -159,9 +172,9 @@ public abstract class PircBot implements ReplyConstants {
         if (password != null && !password.equals("")) {
             OutputThread.sendRawLine(this, bwriter, "PASS " + password);
         }
-        String nick = this.getName();
+        String nick = this.getNick();
         OutputThread.sendRawLine(this, bwriter, "NICK " + nick);
-        OutputThread.sendRawLine(this, bwriter, "USER " + this.getLogin() + " 8 * :" + this.getVersion());
+        OutputThread.sendRawLine(this, bwriter, "USER " + this.getLogin() + " 8 * :" + this.getName());
 
         _inputThread = new InputThread(this, socket, breader, bwriter);
         
@@ -2298,7 +2311,7 @@ public abstract class PircBot implements ReplyConstants {
      * 
      * @param nick The new nick.
      */
-    private final void setNick(String nick) {
+    protected final void setNick(String nick) {
         _nick = nick;
     }
     
@@ -2865,7 +2878,13 @@ public abstract class PircBot implements ReplyConstants {
 
     // Details about the last server that we connected to.
     private String _server = null;
+    public void setServer(String server) {
+    	this._server = server;
+    }
     private int _port = -1;
+    public void setPort(int port) {
+    	this._port = port;
+    }
     private String _password = null;
     
     // Outgoing message stuff.
@@ -2887,7 +2906,7 @@ public abstract class PircBot implements ReplyConstants {
     private boolean _autoNickChange = false;
     private boolean _verbose = false;
     private String _name = "PircBot";
-    private String _nick = _name;
+    private String _nick = "PircBot";
     private String _login = "PircBot";
     private String _version = "PircBot " + VERSION + " Java IRC Bot - www.jibble.org";
     private String _finger = "You ought to be arrested for fingering a bot!";
