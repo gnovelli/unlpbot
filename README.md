@@ -17,7 +17,8 @@ Questo repository ne conserva la storia, convertita da CVS a Git.
 
 ## Branch
 
-- `main`: il trunk CVS, più questo README.
+- `main`: il trunk CVS, più questo README e il [CHANGELOG](CHANGELOG.md), con le
+  riflessioni sullo stato del progetto.
 - `bugged`: sviluppo parallelo di dicembre 2004, con parti assenti da `main`
   (tagger POS di Stanford, grafo di parole, Wikipedia).
 - `jodbee_0_3`: evoluzione di `odp`.
